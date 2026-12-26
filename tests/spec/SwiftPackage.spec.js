@@ -115,6 +115,16 @@ describe('SwiftPackage', () => {
             expect(content).not.toContain('.macCatalyst("18.4")');
         });
 
+        it('should drop the patch version if 0', () => {
+            pkg.updateDeploymentTarget('19.1.0');
+
+            const pkgPath = path.join(tmpDir.name, 'packages', 'cordova-ios-plugins', 'Package.swift');
+            const content = fs.readFileSync(pkgPath, 'utf8');
+
+            expect(content).toContain('.iOS("19.1")');
+            expect(content).toContain('.macCatalyst("19.1")');
+        });
+
         it('should keep the patch version if not 0', () => {
             pkg.updateDeploymentTarget('19.1.1');
 
@@ -123,6 +133,16 @@ describe('SwiftPackage', () => {
 
             expect(content).toContain('.iOS("19.1.1")');
             expect(content).toContain('.macCatalyst("19.1.1")');
+        });
+
+        it('should add the minor version if none was given', () => {
+            pkg.updateDeploymentTarget('19');
+
+            const pkgPath = path.join(tmpDir.name, 'packages', 'cordova-ios-plugins', 'Package.swift');
+            const content = fs.readFileSync(pkgPath, 'utf8');
+
+            expect(content).toContain('.iOS("19.0")');
+            expect(content).toContain('.macCatalyst("19.0")');
         });
     });
 
